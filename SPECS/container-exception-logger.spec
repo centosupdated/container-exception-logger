@@ -2,7 +2,7 @@
 
 Name: container-exception-logger
 Version: 1.0.2
-Release: 1%{?dist}
+Release: 3%{?dist}
 Summary: Logging from a container to a host
 
 License: GPLv2+
@@ -15,16 +15,21 @@ Source0: %{name}-%{version}.tar.gz
 BuildRequires: gcc
 BuildRequires: asciidoc
 BuildRequires: libxslt
+BuildRequires: git-core
+
+## git format-patch -N 06aaa69 --start-number=1
+Patch0001: 0001-Use-a-correct-command-name-in-helper.patch
+Patch0002: 0002-Drop-the-setuid-wrapper.patch
 
 %description
 %{name} is a tool designed to run inside of
 a container which is able to get its input outside of the container.
 
 %prep
-%setup -q
+%autosetup -S git_am
 
 %build
-gcc %{optflags} src/container-exception-logger.c -o src/container-exception-logger
+gcc %{build_cflags} %{build_ldflags} src/container-exception-logger.c -o src/container-exception-logger
 a2x -d manpage -f manpage man/container-exception-logger.1.asciidoc
 
 %install
@@ -35,11 +40,18 @@ mkdir -p %{buildroot}/%{_mandir}/man1
 cp man/container-exception-logger.1 %{buildroot}/%{_mandir}/man1/container-exception-logger.1
 
 %files
-%attr(6755, root, root) %{_bindir}/container-exception-logger
+%{_bindir}/container-exception-logger
 %{_mandir}/man1/container-exception-logger.1.*
 %license COPYING
 
 %changelog
+* Thu Jul 4 2019 Martin Kutlak <mkutlak@redhat.com> 1.0.2-3
+- Build with ldflags
+
+* Thu Jun 13 2019 Martin Kutlak <mkutlak@redhat.com> 1.0.2-2
+- Drop the setuid wrapper
+- Use a correct command name in helper
+
 * Mon Mar 26 2018 Matej Habrnal <mhabrnal@redhat.com> 1.0.2-1
 - Use _hardened_build macro (mhabrnal@redhat.com)
 - Add license (mhabrnal@redhat.com)
